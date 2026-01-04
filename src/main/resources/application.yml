@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: TaskMaster
+  datasource:
+    username: TaskMaster
+    password: password
+    url: jdbc:h2:mem:taskdb
+    driver-class-name: org.h2.Driver
+
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: update
+    show-sql: true
