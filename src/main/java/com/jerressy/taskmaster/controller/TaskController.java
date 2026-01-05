@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController()
@@ -21,6 +22,8 @@ public class TaskController {
     @PostMapping("/api/v1/tasks")
     public ResponseEntity<@NonNull TaskDTO> createTask(@RequestBody TaskRequestDTO taskRequestDTO) {
         TaskEntity task = taskService.createTask(taskRequestDTO);
+        LocalDateTime now  = LocalDateTime.now();
+        System.out.println("Now: " + now.toString());
         return ResponseEntity.ok(TaskMappers.mapToDTO(task));
     }
 

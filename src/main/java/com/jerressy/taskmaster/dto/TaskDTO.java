@@ -4,6 +4,7 @@ package com.jerressy.taskmaster.dto;
 import com.jerressy.taskmaster.entity.TaskPriority;
 import com.jerressy.taskmaster.entity.TaskStatus;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public record TaskDTO(
@@ -14,5 +15,6 @@ public record TaskDTO(
         TaskPriority priority,
         LocalDateTime createdAt,
         LocalDateTime updatedAt,
-        LocalDateTime dueDate) {
+        LocalDate dueDate
+) {
 }

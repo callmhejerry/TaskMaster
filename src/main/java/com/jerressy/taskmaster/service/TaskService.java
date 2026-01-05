@@ -7,6 +7,7 @@ import com.jerressy.taskmaster.entity.TaskEntity;
 import com.jerressy.taskmaster.entity.TaskPriority;
 import com.jerressy.taskmaster.entity.TaskStatus;
 import com.jerressy.taskmaster.exceptions.NoTaskFoundException;
+import com.jerressy.taskmaster.exceptions.UpdateTaskException;
 import com.jerressy.taskmaster.repository.TaskRepository;
 import jakarta.persistence.Table;
 import jakarta.transaction.Transactional;
@@ -34,19 +35,28 @@ public class TaskService {
     }
 
     public List<TaskEntity> getAllTasks() {
-        return taskRepository.findAll().stream().filter((t)-> !t.getIsDeleted()).toList();
+        return taskRepository
+                .findAll()
+                .stream()
+                .filter((t) -> !t.getIsDeleted()).toList();
     }
 
     public TaskEntity getTaskById(Long id) {
-        return taskRepository.findById(id).orElseThrow(()-> new NoTaskFoundException(id));
+        return taskRepository.findById(id).orElseThrow(() -> new NoTaskFoundException(id));
     }
 
     @Transactional
-    public TaskEntity updateTask(Long taskId, TaskUpdateRequestDTO taskUpdateRequestDTO ) {
-        TaskEntity task = taskRepository.findById(taskId).orElseThrow(()-> new NoTaskFoundException(taskId));
+    public TaskEntity updateTask(
+            Long taskId,
+            TaskUpdateRequestDTO taskUpdateRequestDTO
+    ) {
+        TaskEntity task = taskRepository
+                .findById(taskId)
+                .orElseThrow(() -> new NoTaskFoundException(taskId));
 
-        if(task.getStatus() == TaskStatus.COMPLETED) {
-            throw new NoTaskFoundException(taskId);
+        if (task.getStatus() == TaskStatus.COMPLETED) {
+            throw new UpdateTaskException("Cannot update " +
+                    "a completed task");
         }
 
         if (taskUpdateRequestDTO.getTitle() != null) {
@@ -59,31 +69,44 @@ public class TaskService {
             task.setDueDate(taskUpdateRequestDTO.getDueDate());
         }
 
-        if(taskUpdateRequestDTO.getStatus() != null){
+        if (taskUpdateRequestDTO.getStatus() != null) {
             task.setStatus(taskUpdateRequestDTO.getStatus());
         }
+
         task.setUpdatedAt(LocalDateTime.now());
 
         return task;
     }
 
     @Transactional
-    public  TaskEntity updateTaskPriority(Long taskId, TaskPriority taskPriority) {
-        TaskEntity task = taskRepository.findById(taskId).orElseThrow(()-> new NoTaskFoundException(taskId));
-
+    public TaskEntity updateTaskPriority(
+            Long taskId,
+            TaskPriority taskPriority
+    ) {
+        TaskEntity task = taskRepository
+                .findById(taskId)
+                .orElseThrow(() -> new NoTaskFoundException(taskId));
         task.setPriority(taskPriority);
         return task;
     }
 
+    @Transactional
     public TaskEntity deleteTask(Long taskId) {
-        TaskEntity task = taskRepository.findById(taskId).orElseThrow(()-> new NoTaskFoundException(taskId));
+        TaskEntity task = taskRepository
+                .findById(taskId)
+                .orElseThrow(() -> new NoTaskFoundException(taskId));
         task.setIsDeleted(true);
         return task;
     }
 
     @Transactional
-    public TaskEntity assignCategoryToTask(Long taskId, Category category) {
-        TaskEntity taskEntity  = taskRepository.findById(taskId).orElseThrow(()-> new NoTaskFoundException(taskId));
+    public TaskEntity assignCategoryToTask(
+            Long taskId,
+            Category category
+    ) {
+        TaskEntity taskEntity = taskRepository
+                .findById(taskId)
+                .orElseThrow(() -> new NoTaskFoundException(taskId));
         taskEntity.setCategory(category);
         return taskEntity;
     }
